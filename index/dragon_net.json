@@ -1,0 +1,17 @@
+{
+  "name": "dragon_net",
+  "versions": {
+    "1.0.0": {
+      "commit": "80e9139a71deb63ce2e74e055e946c9ef33663e3",
+      "tree": "69b67f3680f71bebcb95ef77bc9a8e13319ecb53",
+      "dependencies": {},
+      "platforms": [
+        "linux",
+        "windows",
+        "macos"
+      ],
+      "yanked": false
+    }
+  },
+  "description": "HTTPS requests with JSON, WebSocket clients and MessagePack for Dragon."
+}

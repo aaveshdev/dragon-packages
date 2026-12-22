@@ -1,0 +1,17 @@
+{
+  "name": "dragon_audio",
+  "versions": {
+    "1.0.0": {
+      "commit": "80e9139a71deb63ce2e74e055e946c9ef33663e3",
+      "tree": "4e872c40a537a828bd285af9af6f1d7031590f0e",
+      "dependencies": {},
+      "platforms": [
+        "android",
+        "ios",
+        "windows"
+      ],
+      "yanked": false
+    }
+  },
+  "description": "Music and video playback for Dragon apps: media library, background audio, video view and subtitles."
+}

@@ -1,0 +1,18 @@
+{
+  "name": "dragon_sqlite",
+  "versions": {
+    "1.0.0": {
+      "commit": "80e9139a71deb63ce2e74e055e946c9ef33663e3",
+      "tree": "c00a517af6e6375acb0079f89932b4f530b7abb1",
+      "dependencies": {},
+      "platforms": [
+        "ios",
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "yanked": false
+    }
+  },
+  "description": "SQLite for Dragon apps: queries with parameters, transactions, migrations and small helpers."
+}

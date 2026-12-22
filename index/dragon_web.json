@@ -1,0 +1,17 @@
+{
+  "name": "dragon_web",
+  "versions": {
+    "1.0.0": {
+      "commit": "80e9139a71deb63ce2e74e055e946c9ef33663e3",
+      "tree": "8063cbe520f22fda88020decb1d774714238350d",
+      "dependencies": {},
+      "platforms": [
+        "android",
+        "ios",
+        "windows"
+      ],
+      "yanked": false
+    }
+  },
+  "description": "Web pages inside Dragon apps: a WebView widget and tab controls."
+}

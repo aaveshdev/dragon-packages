@@ -1,0 +1,18 @@
+{
+  "name": "dragon_sketch",
+  "versions": {
+    "1.0.0": {
+      "commit": "80e9139a71deb63ce2e74e055e946c9ef33663e3",
+      "tree": "469a3c317206763477d015fe127b38671be7efc8",
+      "dependencies": {},
+      "platforms": [
+        "android",
+        "ios",
+        "windows",
+        "linux"
+      ],
+      "yanked": false
+    }
+  },
+  "description": "Finger/pen sketch pad widget that also renders the strokes to a PNG (pure Dragon, no native code)"
+}
