@@ -1,0 +1,162 @@
+# Builds and tests changed packages. This runs code from the pull request, so it has a read-only token
+# and no secrets.
+name: test
+on:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: test-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+env:
+  COMPILER_REPOSITORY: ${{ vars.DRAGON_COMPILER_REPOSITORY }}
+  COMPILER_REF: ${{ vars.DRAGON_COMPILER_REF }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      all: ${{ steps.plan.outputs.all }}
+      android: ${{ steps.plan.outputs.android }}
+      ios: ${{ steps.plan.outputs.ios }}
+    steps:
+      - name: Compiler is configured
+        run: |
+          if [ -z "$COMPILER_REPOSITORY" ] || [ -z "$COMPILER_REF" ]; then
+            echo "::error::Set the repository variables DRAGON_COMPILER_REPOSITORY and DRAGON_COMPILER_REF"
+            exit 1
+          fi
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Registry tool tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Which packages changed
+        id: plan
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, subprocess
+          names = json.loads(subprocess.check_output(
+              ['python3', 'tools/registry.py', 'changed', '--since', '${{ github.event.pull_request.base.sha }}']))
+          def has(platform):
+              return [n for n in names if platform in json.load(open(f'packages/{n}/package.json'))]
+          print('all=' + ' '.join(names))
+          print('android=' + ' '.join(has('android')))
+          print('ios=' + ' '.join(has('ios')))
+          PY
+
+  programs:
+    needs: plan
+    if: needs.plan.outputs.all != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          repository: ${{ env.COMPILER_REPOSITORY }}
+          ref: ${{ env.COMPILER_REF }}
+          path: .compiler
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Test
+        shell: bash
+        env:
+          PYTHONUTF8: '1'
+          PACKAGES: ${{ needs.plan.outputs.all }}
+        run: |
+          export DRAGON_HOME="$PWD/.compiler"
+          if [ "$RUNNER_OS" = Windows ]; then dragon=.compiler/dragon.exe; else dragon=.compiler/dragon; chmod +x "$dragon"; fi
+          python tools/registry.py test $PACKAGES --dragon "$dragon"
+
+  android:
+    needs: plan
+    if: needs.plan.outputs.android != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          repository: ${{ env.COMPILER_REPOSITORY }}
+          ref: ${{ env.COMPILER_REF }}
+          path: .compiler
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.9'
+      - name: Build an APK that uses the packages
+        env:
+          PACKAGES: ${{ needs.plan.outputs.android }}
+        run: |
+          export DRAGON_HOME="$PWD/.compiler"
+          chmod +x .compiler/dragon
+          python3 tools/registry.py sample $PACKAGES --out "$RUNNER_TEMP/sample"
+          cd "$RUNNER_TEMP/sample"
+          "$DRAGON_HOME/dragon" build . --platform android
+          test -n "$(find . -name '*.apk' -print -quit)"
+
+  ios-project:
+    # Dragon cross-compiles the iOS libraries, so the project is generated on Linux.
+    needs: plan
+    if: needs.plan.outputs.ios != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          repository: ${{ env.COMPILER_REPOSITORY }}
+          ref: ${{ env.COMPILER_REF }}
+          path: .compiler
+      - name: Generate the iOS project
+        env:
+          PACKAGES: ${{ needs.plan.outputs.ios }}
+        run: |
+          export DRAGON_HOME="$PWD/.compiler"
+          chmod +x .compiler/dragon
+          python3 tools/registry.py sample $PACKAGES --out "$RUNNER_TEMP/sample"
+          cd "$RUNNER_TEMP/sample"
+          "$DRAGON_HOME/dragon" build . --platform ios
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ios-project
+          path: ${{ runner.temp }}/sample/ios
+          retention-days: 3
+
+  ios:
+    needs: [plan, ios-project]
+    if: needs.plan.outputs.ios != ''
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: ios-project
+          path: ios
+      - name: Build for the simulator
+        run: |
+          brew install xcodegen
+          cd ios
+          xcodegen generate
+          xcodebuild -project *.xcodeproj -alltargets -sdk iphonesimulator ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build
+
+  packages-ok:
+    name: packages build and pass
+    needs: [plan, programs, android, ios-project, ios]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job passed or was not needed
+        run: |
+          case "${{ join(needs.*.result, ' ') }}" in
+            *failure*|*cancelled*) exit 1 ;;
+          esac
+          test "${{ needs.plan.result }}" = success

@@ -1,0 +1,58 @@
+{
+  "name": "dragon_audio",
+  "version": "1.0.0",
+  "description": "Music and video playback for Dragon apps: media library, background audio, video view and subtitles.",
+  "license": "UNLICENSED",
+  "maintainers": [
+    "aaveshdev"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "windows"
+  ],
+  "main": "lib/dragon_audio.dgn",
+  "android": {
+    "plugin": "org.dragonlang.runtime.DragonAudioPlugin",
+    "permissions": [
+      "android.permission.READ_MEDIA_AUDIO",
+      "android.permission.READ_MEDIA_VIDEO",
+      {
+        "name": "android.permission.READ_EXTERNAL_STORAGE",
+        "maxSdkVersion": 32
+      },
+      "android.permission.FOREGROUND_SERVICE",
+      "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+      "android.permission.WAKE_LOCK"
+    ],
+    "gradle": [
+      "implementation(\"androidx.media3:media3-session:1.3.1\")",
+      "implementation(\"androidx.media3:media3-common:1.3.1\")",
+      "implementation(\"org.videolan.android:libvlc-all:3.6.0\")",
+      "implementation(\"androidx.documentfile:documentfile:1.0.1\")"
+    ],
+    "manifest": "native/android/manifest.xml"
+  },
+  "ios": {
+    "plugin": "DragonAudioPlugin",
+    "infoPlist": {
+      "NSAppleMusicUsageDescription": "Aster plays the songs in your Music library.",
+      "UIBackgroundModes": [
+        "audio"
+      ],
+      "UIFileSharingEnabled": true,
+      "LSSupportsOpeningDocumentsInPlace": true
+    },
+    "xcframeworks": [
+      "Frameworks/MobileVLCKit.xcframework"
+    ]
+  },
+  "windows": {
+    "plugin": "DragonAudioPlugin",
+    "nuget": [
+      "TagLibSharp:2.3.0",
+      "LibVLCSharp.WPF:3.10.2",
+      "VideoLAN.LibVLC.Windows:3.0.24"
+    ]
+  }
+}

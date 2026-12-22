@@ -1,0 +1,49 @@
+# Runs after a merge. Records every new package version in the `index` branch, which is what
+# `dragon add` reads, and tags it.
+name: release
+on:
+  push:
+    branches: [main]
+    paths: ['packages/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: registry-index
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Open the index branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin index >/dev/null; then
+            git fetch origin index
+            git worktree add "$RUNNER_TEMP/index" -B index origin/index
+          else
+            git worktree add --detach "$RUNNER_TEMP/index"
+            git -C "$RUNNER_TEMP/index" switch --orphan index
+          fi
+      - name: Record new versions
+        run: |
+          python3 tools/registry.py validate --index "$RUNNER_TEMP/index/index"
+          python3 tools/registry.py release --index "$RUNNER_TEMP/index/index" --commit "$GITHUB_SHA" --tags-out "$RUNNER_TEMP/tags"
+          cd "$RUNNER_TEMP/index"
+          if [ -n "$(git status --porcelain)" ]; then
+            git add index
+            git commit -m "release $(tr '\n' ' ' < "$RUNNER_TEMP/tags")"
+            git push origin index
+          fi
+      - name: Tag
+        run: |
+          while read -r tag; do
+            git tag "$tag" "$GITHUB_SHA"
+            git push origin "refs/tags/$tag"
+          done < "$RUNNER_TEMP/tags"

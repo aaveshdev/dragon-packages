@@ -1,0 +1,36 @@
+# Withdraw a broken or unsafe version. Projects that already locked it keep building; new installs cannot pick it.
+name: yank
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: Package name
+        required: true
+      version:
+        description: Version (MAJOR.MINOR.PATCH)
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: registry-index
+  cancel-in-progress: false
+jobs:
+  yank:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - env:
+          NAME: ${{ inputs.name }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin index
+          git worktree add "$RUNNER_TEMP/index" -B index origin/index
+          python3 tools/registry.py yank "$NAME" "$VERSION" --index "$RUNNER_TEMP/index/index"
+          cd "$RUNNER_TEMP/index"
+          git add index
+          git commit -m "yank $NAME $VERSION"
+          git push origin index

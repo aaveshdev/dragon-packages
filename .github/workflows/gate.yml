@@ -1,0 +1,33 @@
+# Registry rules. This runs the copy of the workflow and of tools/registry.py that is on the base branch,
+# and only reads the pull request's files, so a pull request cannot relax the rules it is judged by.
+name: gate
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+concurrency:
+  group: gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  rules:
+    name: registry rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: base
+          fetch-depth: 0
+      - name: Fetch the pull request as data
+        # Nothing from the pull request is executed in this job.
+        run: |
+          git -C base fetch --no-tags origin "+refs/pull/${{ github.event.pull_request.number }}/head:refs/remotes/origin/candidate"
+          git -C base worktree add --detach ../head "${{ github.event.pull_request.base.sha }}"
+          git -C head -c user.name=ci -c user.email=ci@invalid merge --no-commit --no-ff "${{ github.event.pull_request.head.sha }}"
+          mkdir -p index-branch/index
+          if git -C base fetch --no-tags origin index; then git -C base show-ref origin/index >/dev/null && git -C base worktree add --detach ../published origin/index && cp published/index/*.json index-branch/index/ ; fi
+      - name: Check
+        env:
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: python3 -I base/tools/registry.py pr-check --base base --head head --index index-branch/index --author "$AUTHOR"
