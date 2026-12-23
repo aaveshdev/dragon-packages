@@ -1,0 +1,16 @@
+{
+  "name": "dragon_scanner",
+  "versions": {
+    "0.1.0": {
+      "commit": "f0fe09e0df62f238e230e09755a05406af6d7a24",
+      "tree": "d1f0d58bd86ace5d980fb81ef15e335b8efb4e6d",
+      "dependencies": {},
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "yanked": false
+    }
+  },
+  "description": "Live camera preview with QR code and barcode scanning, for Android and iOS."
+}

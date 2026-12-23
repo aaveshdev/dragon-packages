@@ -11,7 +11,18 @@
         "windows"
       ],
       "yanked": false
+    },
+    "1.0.1": {
+      "commit": "f0fe09e0df62f238e230e09755a05406af6d7a24",
+      "tree": "dc34a658ed6069a9b802f8e65824fddc9f297919",
+      "dependencies": {},
+      "platforms": [
+        "windows",
+        "ios",
+        "android"
+      ],
+      "yanked": false
     }
   },
-  "description": "Music and video playback for Dragon apps: media library, background audio, video view and subtitles."
+  "description": "Music and video library, background playback, video surface, subtitles and importing. LibVLC engine on Windows/Android/iOS."
 }
