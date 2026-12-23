@@ -2,7 +2,7 @@
 
 First release in the registry.
 
-## 1.0.0
+## 1.0.1
 
 Fixed and added video player 
 

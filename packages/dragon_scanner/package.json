@@ -3,6 +3,14 @@
   "version": "0.1.0",
   "description": "Live camera preview with QR code and barcode scanning, for Android and iOS.",
   "main": "lib/dragon_scanner.dgn",
+  "license": "UNLICENSED",
+  "maintainers": [
+    "aaveshdev"
+  ],
+  "platforms": [
+    "ios",
+    "android"
+  ],
   "android": {
     "plugin": "org.dragonlang.runtime.DragonScannerPlugin",
     "permissions": ["android.permission.CAMERA"],

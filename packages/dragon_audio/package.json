@@ -3,6 +3,15 @@
   "version": "1.0.1",
   "description": "Music and video library, background playback, video surface, subtitles and importing. LibVLC engine on Windows/Android/iOS.",
   "main": "lib/dragon_audio.dgn",
+  "license": "UNLICENSED",
+  "maintainers": [
+    "aaveshdev"
+  ],
+  "platforms": [
+    "windows",
+    "ios",
+    "android"
+  ],
   "android": {
     "plugin": "org.dragonlang.runtime.DragonAudioPlugin",
     "permissions": [
