@@ -1,0 +1,19 @@
+{
+  "name": "dragon_mysql",
+  "versions": {
+    "0.1.0": {
+      "commit": "960e433e680c289a0e9b9c3b9172bc4fac305a23",
+      "tree": "97b7bff2fb8c1d260282952d0ec58a9bd73053b4",
+      "dependencies": {
+        "dragon_wire": "^0.1.0"
+      },
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "yanked": false
+    }
+  },
+  "description": "MySQL and MariaDB for Dragon, speaking the protocol directly: parameters, typed rows, transactions."
+}

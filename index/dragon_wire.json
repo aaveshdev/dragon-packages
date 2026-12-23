@@ -1,0 +1,17 @@
+{
+  "name": "dragon_wire",
+  "versions": {
+    "0.1.0": {
+      "commit": "960e433e680c289a0e9b9c3b9172bc4fac305a23",
+      "tree": "b3cec12563531f622a3c920703e6a85fc0180059",
+      "dependencies": {},
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "yanked": false
+    }
+  },
+  "description": "Sockets, TLS, hashes and RSA for Dragon network drivers, written in Dragon."
+}

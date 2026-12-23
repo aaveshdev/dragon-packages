@@ -1,0 +1,19 @@
+{
+  "name": "dragon_postgres",
+  "versions": {
+    "0.1.0": {
+      "commit": "960e433e680c289a0e9b9c3b9172bc4fac305a23",
+      "tree": "0b1077d623802242ae06212d6ab9885623beb3d0",
+      "dependencies": {
+        "dragon_wire": "^0.1.0"
+      },
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "yanked": false
+    }
+  },
+  "description": "PostgreSQL for Dragon, speaking the protocol directly: parameters, typed rows, transactions."
+}
