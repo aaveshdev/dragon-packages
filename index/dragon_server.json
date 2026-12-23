@@ -1,0 +1,19 @@
+{
+  "name": "dragon_server",
+  "versions": {
+    "0.1.0": {
+      "commit": "e956b8a570ef5f521c4154c72001e71115ec1916",
+      "tree": "5cfee6d85dae774d891b9babb83b86d57b1849c1",
+      "dependencies": {
+        "dragon_wire": "^0.1.0"
+      },
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "yanked": false
+    }
+  },
+  "description": "HTTP API server for Dragon: routing, JSON, JWT, sessions and password hashing."
+}
