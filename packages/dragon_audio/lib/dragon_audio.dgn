@@ -145,3 +145,80 @@ AudioPlayer.state = Signal(AudioPlayer.idle())
 AudioPlayer.queue = []
 AudioPlayer.timer = null
 AudioPlayer.onTrackChanged = null
+
+// A ready-made player: picture, play and pause, a position bar, the time and full screen.
+//   VideoPlayer("file or URL", title: "Trailer")
+// Playback goes through AudioPlayer, so one video or track plays at a time.
+class VideoPlayer extends LiveView {
+    func init(source = null, title = "", height = 220, autoplay = False, controls = True, key = null) {
+        super.init(key: key)
+        this.source = source
+        this.title = title
+        this.height = height
+        this.autoplay = autoplay
+        this.controls = controls
+    }
+    func createState() { return VideoPlayerState() }
+}
+class VideoPlayerState extends Live {
+    func onInit() {
+        this.dragging = null
+        this.loaded = null
+        AudioPlayer.start()
+        this.load()
+    }
+    func onWidgetChange(oldWidget) { this.load() }
+    func load() {
+        w = this.widget
+        if (w.source == null or w.source == this.loaded) { return }
+        this.loaded = w.source
+        AudioPlayer.setQueue([{id: w.source, uri: w.source, title: w.title, artist: "", album: "", albumId: "",
+                               durationMs: 0, kind: "video"}], 0, w.autoplay)
+    }
+    func clock(ms) {
+        total = floor_int(ms / 1000)
+        h = floor_int(total / 3600)
+        m = floor_int(total / 60) - h * 60
+        s = total - floor_int(total / 60) * 60
+        tail = (s < 10 ? "0" : "") + str(s)
+        if (h > 0) { return str(h) + ":" + (m < 10 ? "0" : "") + str(m) + ":" + tail }
+        return str(m) + ":" + tail
+    }
+    func drag(value) {
+        this.dragging = value
+        this.update()
+    }
+    func release() {
+        if (this.dragging != null) { AudioPlayer.seekTo(this.dragging) }
+        this.dragging = null
+        this.update()
+    }
+    func bar(st) {
+        me = this
+        cs = Theme.of(this.context).colorScheme
+        length = st.durationMs > 0 ? st.durationMs : 1
+        at = this.dragging ?? st.positionMs
+        if (at > length) { at = length }
+        return Row([
+            IconButton(func() { AudioPlayer.toggle() }, icon: Icon(st.playing ? Icons.pause : Icons.play_arrow),
+                       tooltip: st.playing ? "Pause" : "Play"),
+            Text(this.clock(at), size: 12, color: cs.onSurfaceVariant),
+            Grow(Slider(at, func(v) { me.drag(v) }, min: 0, max: length, onChangeEnd: func() { me.release() })),
+            Text(this.clock(st.durationMs), size: 12, color: cs.onSurfaceVariant),
+            IconButton(func() { Media.fullscreen() }, icon: Icon(Icons.fullscreen), tooltip: "Full screen")
+        ], gap: 4)
+    }
+    func build(ctx) {
+        w = this.widget
+        this.context = ctx
+        me = this
+        return SignalBuilder(AudioPlayer.state, func(c, st, child) {
+            screen = [Pin.fill(Box(color: Colors.black)), Pin.fill(Media.surface())]
+            if (st.buffering) { screen.push(Pin.fill(Box(alignment: Alignment.center, child: Text("Loading", color: Colors.white)))) }
+            if (st.error != "") { screen.push(Pin.fill(Box(alignment: Alignment.center, padding: Insets.all(12), child: Text(st.error, color: Colors.white)))) }
+            parts = [Box(height: w.height, child: Layers(screen, fit: "expand"))]
+            if (w.controls) { parts.push(me.bar(st)) }
+            return Col(parts, mainSize: "min", cross: "stretch")
+        })
+    }
+}

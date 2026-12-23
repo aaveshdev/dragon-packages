@@ -1,16 +1,7 @@
 {
   "name": "dragon_audio",
-  "version": "1.0.0",
-  "description": "Music and video playback for Dragon apps: media library, background audio, video view and subtitles.",
-  "license": "UNLICENSED",
-  "maintainers": [
-    "aaveshdev"
-  ],
-  "platforms": [
-    "android",
-    "ios",
-    "windows"
-  ],
+  "version": "1.0.1",
+  "description": "Music and video library, background playback, video surface, subtitles and importing. LibVLC engine on Windows/Android/iOS.",
   "main": "lib/dragon_audio.dgn",
   "android": {
     "plugin": "org.dragonlang.runtime.DragonAudioPlugin",
